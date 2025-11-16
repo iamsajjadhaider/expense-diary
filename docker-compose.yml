@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=your_jwt_secret_key
+      - MONGODB_URI=mongodb://mongo:27017/expense-diary
+    depends_on:
+      - mongo
+    user: "node"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - ESLINT_NO_DEV_ERRORS=true
+    depends_on:
+      - backend
+    user: "node"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - frontend-cache:/tmp/.cache
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
+  frontend-cache:
